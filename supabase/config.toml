@@ -1,0 +1,5 @@
+project_id = "openspace-transfer"
+
+[functions.transfers]
+# Our own code checks the token on every request and returns our own 401 response.
+verify_jwt = false
