@@ -13,4 +13,4 @@
 | Claude (Claude Code) | Restyling the page. I asked for it to follow the look of Spacer, my other project. Also a button that shows or hides the password. How transfers work did not change | `frontend/src/styles.css`, `frontend/index.html`, `frontend/src/PasswordField.jsx`, `frontend/src/SignIn.jsx`, `tests/ui/sign-in.test.jsx` | I asked for Spacer's style and checked it in the browser. I also asked for passwords to be visible on demand when typing. |
 | Claude (Claude Code) | Teaching the ideas behind the written questions, giving feedback on my drafts (including pointing out missing facts), saving my drafts in a notes file, and setting up the empty layout for the diagram | Feedback on `docs/ANSWERS.md` and `docs/TRANSFER_LIFECYCLE.md`, which I write myself | I answered them, with Claude pointing out where I could do better each time, till I answered correctly. |
 
-My Task 6 walkthrough and Task 7 answers are written by me, not by AI.
+I wrote my Task 6 walkthrough and Task 7 answers. AI taught me the ideas and corrected my mistakes and spelling.
