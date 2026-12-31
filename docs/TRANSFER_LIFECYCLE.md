@@ -41,9 +41,9 @@ sequenceDiagram
 
 2. The `send` function in `transferApi.js` sends the transfer to `POST /transfers` with the key and token. The user still sees Processing.
 
-3. The backend, in `handler.js`, starts by checking who this is through a token, then checks the key and details of the transfer, and if everything is right, it calls `performTransfer` to perform the transaction. The token tells who the sender is, because an altered token would break the seal and be rejected by the backend.
+3. The backend, in `handler.js`, checks the token through `getUserId`, the key through `isUuid` and the details of the transfer through `validateTransfer`, and if everything is right, it calls `performTransfer` to perform the transaction. The token tells who the sender is, because an altered token would break the seal and be rejected by the backend. The user still sees Processing.
 
-4. In the database, `perform_transfer` first saves the idempotency key so that it can stop a transaction if it repeats, then locks the wallets so that two transactions do not happen at the same time and overwrite the balance of one another, then checks the recipient's details and that the sender has enough money. Then it adds a record to `transactions` with the status PROCESSING, writes the debit and credit in `ledger_entries` and updates both balances. Then it changes the status to SUCCESSFUL and saves the reply with the key. Then it finally commits. If anything failed before that, the transaction would be rolled back.
+4. In the database, `perform_transfer` first saves the idempotency key so that it can stop a transaction if it repeats, then locks the wallets so that two transactions do not happen at the same time and overwrite the balance of one another, then checks the recipient's details and that the sender has enough money. Then it adds a record to `transactions` with the status PROCESSING, writes the debit and credit in `ledger_entries` and updates both balances. Then it changes the status to SUCCESSFUL and saves the reply with the key. Then it finally commits. If anything failed before that, the transaction would be rolled back. The user still sees Processing, because the backend has to relay the result first, then `readAnswer` picks the status.
 
 5. The backend sends back the result of the transfer, then `readAnswer` only says Successful when the status says so. `finishPending` removes the key and details from sessionStorage so that the next transfer does not use the old key. Then the screen shows Successful with the reference number.
 
@@ -51,11 +51,11 @@ sequenceDiagram
 
 ### Insufficient funds
 
-The database stopped at the balance check and there were no entries in the ledger. In `transactions`, it saves a record with the status of the transfer and the reason behind it, and the key is saved in `idempotency_keys` with the reply that was given. The user sees a Failed status with the reason for the failure.
+The database stopped at the balance check and there were no entries in the ledger. In `transactions`, it saves a record with the status `FAILED` and the reason `INSUFFICIENT_FUNDS`, and the key is saved in `idempotency_keys` with the reply that was given. The user sees a Failed status with the reason for the failure.
 
 ### An error partway through the transaction
 
-The debit had already been written, but then it broke partway, so the database rolls back the transaction and nothing is left in the transaction record. The user sees Pending confirmation and can press Try again. It sends the same key, and it is safe because the backend treats it as one transaction and not separate ones, so the transfer would run once.
+The debit had already been written, but then it broke partway, so the database rolls back the transaction and nothing is left in the transaction record. The user sees Pending confirmation and can press Try again. It sends the same key, and it is safe because nothing is left from the first try, not even the key, so the transfer would run once.
 
 ### The reply is lost after the commit
 
@@ -63,4 +63,4 @@ The database had already recorded the transaction but the reply is lost. The scr
 
 ### A page refresh while the transfer is processing
 
-The refresh clears the page, but the details of the transfer and idempotency key are still in the sessionStorage, so when the page opens again, the app checks the previous key rather than creating a new one. The user then sees Successful.
+The refresh clears the page, but the details of the transfer and idempotency key are still in the sessionStorage, so when the page opens again, the app checks the previous key rather than creating a new one. `loadPending` finds the saved details and key in sessionStorage, and `resume` asks the backend for the status of that key. `GET /transfers/status` then finds the transfer and relays back the status. The user first sees Pending confirmation, then Successful once the status comes back.
