@@ -30,7 +30,7 @@ The user keeps seeing Pending confirmation while the app asks for the status. Th
 
 ## Question 8: Refresh during processing
 
-The backend does not notice the refresh. The key is stored in a notepad called sessionStorage by `pendingTransfer.js` before sending the transfer, so it is saved and not affected by the refresh, while the app shows Pending confirmation. When the page opens again, the app asks for the status instead of sending again, because the refresh did not affect the backend.
+The backend does not notice the refresh. The key is stored in a notepad called sessionStorage by `pendingTransfer.js` before sending the transfer, so it is saved and not affected by the refresh, while the app shows Pending confirmation. When the page opens again, the app asks for the status instead of sending again, because the money may have already moved. `loadPending` finds the saved details and key, then `resume` asks the backend for the status of that key, and it is sent back to the screen through `readAnswer`. The screen shows Pending confirmation and is then updated to Successful, and the money moved once.
 
 ## Question 9: Why server-side
 
